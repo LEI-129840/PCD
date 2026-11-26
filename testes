@@ -1,0 +1,33 @@
+---ATUADORES---
+
+LUZ
+java -cp bin iscot.client.actuators.Light localhost 8080 Kitchen
+
+AC
+java -cp bin iscot.client.actuators.AirConditioner localhost 8080 LivingRoom
+
+REGA
+java -cp bin iscot.client.actuators.Irrigation localhost 8080 Garden
+
+VENTILADOR
+java -cp bin iscot.client.actuators.Ventilator localhost 8080 BedRoom
+
+---SENSORES--- 
+
+TEMPERATURA
+java -cp bin iscot.client.sensors.TemperatureSensor localhost 8080 Garden
+
+LUZ
+java -cp bin iscot.client.sensors.LightSensor localhost 8080 Kitchen
+
+HUMIDADE
+java -cp bin iscot.client.sensors.HumiditySensor localhost 8080 WC
+
+GROUND MOISTURE
+java -cp bin iscot.client.sensors.GroundMoistureSensor localhost 8080 Garden
+
+-------
+
+EXEMPLO DE ERRO
+java -cp bin iscot.client.actuators.Light localhost 8080 Cozinha
+java -cp bin iscot.client.actuators.Light localhost 8080

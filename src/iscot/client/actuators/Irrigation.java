@@ -1,0 +1,48 @@
+package iscot.client.actuators;
+
+import iscot.client.gui.IrrigationIcon;
+import iscot.enums.Areas;
+import iscot.client.events.OrderEvent.AreaIrrigationOrderEvent;
+import iscot.client.ActuatorWindow;
+import iscot.client.ClientArgs;
+import iscot.client.events.Event;
+
+public class Irrigation extends ActuatorWindow {
+    private final IrrigationIcon icon;
+
+    public Irrigation(Areas area) { this(area, new IrrigationIcon()); }
+
+    private Irrigation(Areas area, IrrigationIcon icon) {
+        super(area, "Rega", icon);
+        this.icon = icon;
+        setInfo("Desligada");
+    }
+
+    @Override
+    protected void handle(Event e) {
+        if (e instanceof AreaIrrigationOrderEvent o) {
+            if (o.isOn()) {
+                icon.setZona(o.getZone());
+                icon.setDuracao(o.getDurationMinutes());
+                icon.setAtiva(true);
+                setInfo("Ativa - zona " + o.getZone() + ", " + o.getDurationMinutes() + " min");
+                register("Rega ligada (zona " + o.getZone() + ", " + o.getDurationMinutes() + " min)");
+            } else {
+                icon.setAtiva(false);
+                setInfo("Desligada");
+                register("Rega desligada");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Areas area = ClientArgs.parseArea(args);
+        if (area == null) return;
+        Irrigation r = new Irrigation(area);
+        r.show();
+        r.playDemo(3000,
+                new AreaIrrigationOrderEvent(area, true, 2, 15),
+                new AreaIrrigationOrderEvent(area, true, 9, 15),
+                new AreaIrrigationOrderEvent(area, false, 2, 0));
+    }
+}
