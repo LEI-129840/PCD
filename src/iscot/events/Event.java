@@ -1,4 +1,4 @@
-package iscot.client.events;
+package iscot.events;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

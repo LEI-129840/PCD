@@ -10,8 +10,8 @@ import javax.swing.SwingUtilities;
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Type;
-import iscot.client.events.RegistrationEvent;
-import iscot.client.events.SensorEvent;
+import iscot.events.RegistrationEvent;
+import iscot.events.sensors.SensorEvent;
 
 public final class SensorWindow {
     private SensorWindow() {}

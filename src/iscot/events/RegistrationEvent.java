@@ -1,4 +1,4 @@
-package iscot.client.events;
+package iscot.events;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;

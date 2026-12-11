@@ -1,11 +1,11 @@
-package iscot.client.actuators;
+package iscot.events.actuators;
 
 import iscot.client.ClientArgs;
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
-import iscot.client.events.OrderEvent.AreaLightingOrderEvent;
+import iscot.events.Event;
+import iscot.events.orderEvent.AreaLightingOrderEvent;
 import iscot.client.ActuatorWindow;
-import iscot.client.events.Event;
 
 public class Light extends ActuatorWindow {
     private final LightIcon icon;

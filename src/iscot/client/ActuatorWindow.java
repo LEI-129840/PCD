@@ -17,7 +17,7 @@ import javax.swing.SwingUtilities;
 
 import iscot.client.gui.ComponentState;
 import iscot.enums.Areas;
-import iscot.client.events.Event;
+import iscot.events.Event;
 
 public abstract class ActuatorWindow {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");

@@ -1,11 +1,11 @@
-package iscot.client.actuators;
+package iscot.events.actuators;
 
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
-import iscot.client.events.OrderEvent.AreaIrrigationOrderEvent;
+import iscot.events.Event;
+import iscot.events.orderEvent.AreaIrrigationOrderEvent;
 import iscot.client.ActuatorWindow;
 import iscot.client.ClientArgs;
-import iscot.client.events.Event;
 
 public class Irrigation extends ActuatorWindow {
     private final IrrigationIcon icon;

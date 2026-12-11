@@ -1,7 +1,6 @@
-package iscot.client.events.Sensors;
+package iscot.events.sensors;
 
 
-import iscot.client.events.SensorEvent;
 import iscot.enums.Areas;
 
 public class TemperatureSensorEvent extends SensorEvent {

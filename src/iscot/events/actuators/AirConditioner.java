@@ -1,10 +1,10 @@
-package iscot.client.actuators;
+package iscot.events.actuators;
 
 import iscot.client.gui.ACIcon;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
-import iscot.client.events.OrderEvent.AreaTemperatureOrderEvent;
-import iscot.client.events.Event;
+import iscot.events.Event;
+import iscot.events.orderEvent.AreaTemperatureOrderEvent;
 import iscot.client.ActuatorWindow;
 import iscot.client.ClientArgs;
 

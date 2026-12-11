@@ -1,6 +1,5 @@
-package iscot.client.events.OrderEvent;
+package iscot.events.orderEvent;
 
-import iscot.client.events.HighLevelOrderEvent;
 import iscot.enums.Areas;
 
 public class AreaLightingOrderEvent extends HighLevelOrderEvent {

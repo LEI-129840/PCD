@@ -1,11 +1,11 @@
-package iscot.client.actuators;
+package iscot.events.actuators;
 
 import iscot.client.ClientArgs;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
-import iscot.client.events.OrderEvent.AreaVentilationOrderEvent;
+import iscot.events.Event;
+import iscot.events.orderEvent.AreaVentilationOrderEvent;
 import iscot.client.ActuatorWindow;
-import iscot.client.events.Event;
 
 public class Ventilator extends ActuatorWindow {
     private final VentilatorIcon icon;
