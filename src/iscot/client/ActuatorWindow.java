@@ -92,7 +92,7 @@ public abstract class ActuatorWindow {
         });
     }
 
-    /** Fase 3: simula a chegada de eventos, um a cada delayMs. */
+    // Fase 3: simula a chegada de eventos, um a cada delayMs
     public void playDemo(long delayMs, Event... events) {
         Thread t = new Thread(() -> {
             try {

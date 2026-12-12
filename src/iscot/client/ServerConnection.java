@@ -10,7 +10,7 @@ import iscot.enums.Type;
 import iscot.events.RegistrationAckEvent;
 import iscot.events.RegistrationEvent;
 
-public class ServerConnection implements AutoCloseable {
+public class ServerConnection {
     private final Socket socket;
     private final ObjectOutputStream out;
     private final ObjectInputStream in;
@@ -23,9 +23,13 @@ public class ServerConnection implements AutoCloseable {
         this.deviceId = deviceId;
     }
 
+     // Liga ao servidor e envia o registo
+     
     public static ServerConnection connectAndRegister(String host, int port, Areas area, Type type)
             throws IOException, ClassNotFoundException {
         Socket socket = new Socket(host, port);
+        
+        // O output tem de ser criado e enviado primeiro, senao o servidor fica à espera
         ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
         ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
@@ -34,10 +38,11 @@ public class ServerConnection implements AutoCloseable {
         out.flush();
 
         Object response = in.readObject();
-        if (!(response instanceof RegistrationAckEvent ack)) {
+        if (!(response instanceof RegistrationAckEvent)) {
             socket.close();
             throw new IOException("Resposta inesperada do servidor no registo.");
         }
+        RegistrationAckEvent ack = (RegistrationAckEvent) response;
 
         if (!ack.isAccepted() || ack.getDeviceId() == null) {
             socket.close();
@@ -59,7 +64,6 @@ public class ServerConnection implements AutoCloseable {
         return in;
     }
 
-    @Override
     public void close() throws IOException {
         socket.close();
     }

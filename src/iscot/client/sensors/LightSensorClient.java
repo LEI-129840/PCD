@@ -27,18 +27,9 @@ public class LightSensorClient {
     	}
     	Areas area = cliArgs.getArea();
 
-        String host = args[0];
-        int port;
         try {
-            port = Integer.parseInt(args[1]);
-        } catch (NumberFormatException e) {
-            System.err.println("Porto invalido: " + args[1]);
-            return;
-        }
-
-        try {
-            ServerConnection conn = ServerConnection.connectAndRegister(
-                    host, port, area, Type.SENSOR);
+        	ServerConnection conn = ServerConnection.connectAndRegister(
+        	        cliArgs.getHost(), cliArgs.getPort(), area, Type.SENSOR);
             System.out.println("[LightSensor] Ligado ao servidor com ID: " + conn.getDeviceId());
 
             SwingUtilities.invokeLater(() -> {
