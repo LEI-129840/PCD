@@ -1,11 +1,13 @@
 package iscot.client.actuators;
 
+import iscot.client.ActuatorWindow;
 import iscot.client.ClientArgs;
+import iscot.client.ServerConnection;
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.orderEvent.AreaLightingOrderEvent;
-import iscot.client.ActuatorWindow;
 
 public class Light extends ActuatorWindow {
     private final LightIcon icon;
@@ -37,11 +39,25 @@ public class Light extends ActuatorWindow {
     public static void main(String[] args) {
         Areas area = ClientArgs.parseArea(args);
         if (area == null) return;
-        Light luz = new Light(area);
-        luz.show();
-        luz.playDemo(3000,
-                new AreaLightingOrderEvent(area, true, 80),
-                new AreaLightingOrderEvent(area, true, 30),
-                new AreaLightingOrderEvent(area, false, 0));
+
+        String host = args[0];
+        int port;
+        try {
+            port = Integer.parseInt(args[1]);
+        } catch (NumberFormatException e) {
+            System.err.println("Porto invalido: " + args[1]);
+            return;
+        }
+
+        try {
+            ServerConnection conn = ServerConnection.connectAndRegister(
+                    host, port, area, Type.ACTUATOR);
+            System.out.println("[Light] Ligado ao servidor com ID: " + conn.getDeviceId());
+
+            Light luz = new Light(area);
+            luz.show();
+        } catch (Exception e) {
+            System.err.println("[Light] Falha na ligacao inicial: " + e.getMessage());
+        }
     }
 }
