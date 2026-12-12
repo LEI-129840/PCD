@@ -1,4 +1,4 @@
-package iscot.events.actuators;
+package iscot.client.actuators;
 
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
