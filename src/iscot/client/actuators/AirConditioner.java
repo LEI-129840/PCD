@@ -3,6 +3,7 @@ package iscot.client.actuators;
 import iscot.client.gui.ACIcon;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.orderEvent.AreaTemperatureOrderEvent;
 import iscot.client.ActuatorWindow;
@@ -43,8 +44,16 @@ public class AirConditioner extends ActuatorWindow {
     }
 
     public static void main(String[] args) {
-        Areas area = ClientArgs.parseArea(args);
-        if (area == null) return;
+    	ClientArgs cliArgs;
+    	try {
+    	    cliArgs = new ClientArgs(args, Type.ACTUATOR);
+    	} catch (IllegalArgumentException e) {
+    	    System.err.println("Erro: " + e.getMessage());
+    	    System.err.println(ClientArgs.USAGE);
+    	    return;
+    	}
+    	Areas area = cliArgs.getArea();
+    	
         AirConditioner ac = new AirConditioner(area);
         ac.show();
         ac.playDemo(3000,

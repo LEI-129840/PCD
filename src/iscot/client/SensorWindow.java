@@ -20,8 +20,15 @@ public final class SensorWindow {
             double min, double max, double step, double initial,
             BiFunction<Areas, Double, SensorEvent> factory) {
 
-        Areas area = ClientArgs.parseArea(args);
-        if (area == null) return;
+    	ClientArgs cliArgs;
+    	try {
+    	    cliArgs = new ClientArgs(args, Type.SENSOR);
+    	} catch (IllegalArgumentException e) {
+    	    System.err.println("Erro: " + e.getMessage());
+    	    System.err.println(ClientArgs.USAGE);
+    	    return;
+    	}
+    	Areas area = cliArgs.getArea();
 
         System.out.println(new RegistrationEvent(area, Type.SENSOR));
 

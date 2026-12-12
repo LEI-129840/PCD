@@ -2,6 +2,7 @@ package iscot.client.actuators;
 
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.orderEvent.AreaIrrigationOrderEvent;
 import iscot.client.ActuatorWindow;
@@ -36,8 +37,16 @@ public class Irrigation extends ActuatorWindow {
     }
 
     public static void main(String[] args) {
-        Areas area = ClientArgs.parseArea(args);
-        if (area == null) return;
+    	ClientArgs cliArgs;
+    	try {
+    	    cliArgs = new ClientArgs(args, Type.ACTUATOR);
+    	} catch (IllegalArgumentException e) {
+    	    System.err.println("Erro: " + e.getMessage());
+    	    System.err.println(ClientArgs.USAGE);
+    	    return;
+    	}
+    	Areas area = cliArgs.getArea();
+    	
         Irrigation r = new Irrigation(area);
         r.show();
         r.playDemo(3000,

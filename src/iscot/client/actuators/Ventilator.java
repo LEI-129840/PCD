@@ -3,6 +3,7 @@ package iscot.client.actuators;
 import iscot.client.ClientArgs;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.orderEvent.AreaVentilationOrderEvent;
 import iscot.client.ActuatorWindow;
@@ -28,8 +29,16 @@ public class Ventilator extends ActuatorWindow {
     }
 
     public static void main(String[] args) {
-        Areas area = ClientArgs.parseArea(args);
-        if (area == null) return;
+    	ClientArgs cliArgs;
+    	try {
+    	    cliArgs = new ClientArgs(args, Type.ACTUATOR);
+    	} catch (IllegalArgumentException e) {
+    	    System.err.println("Erro: " + e.getMessage());
+    	    System.err.println(ClientArgs.USAGE);
+    	    return;
+    	}
+    	Areas area = cliArgs.getArea();
+    	
         Ventilator v = new Ventilator(area);
         v.show();
         v.playDemo(3000,
