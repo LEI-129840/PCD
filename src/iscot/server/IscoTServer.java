@@ -12,8 +12,11 @@ import java.util.List;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
+import iscot.events.Event;
 import iscot.events.RegistrationAckEvent;
 import iscot.events.RegistrationEvent;
+import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.sensors.SensorEvent;
 
 public class IscoTServer {
     private final int port;
@@ -77,6 +80,13 @@ public class IscoTServer {
                 if (obj == null) {
                     break;
                 }
+                if (obj instanceof Event event) {
+                    System.out.println("[IscoTServer] Recebido de " + session.deviceId() + ": " + event);
+                    forwardEvent(session, event);
+                } else {
+                    System.err.println("[IscoTServer] Objeto ignorado de " + session.deviceId()
+                            + ": " + obj.getClass().getName());
+                }
             }
 
         } catch (EOFException | SocketException e) {
@@ -90,6 +100,38 @@ public class IscoTServer {
                 removeSession(session);
             }
         }
+    }
+
+    private void forwardEvent(ClientSession sender, Event event) {
+        List<ClientSession> targets;
+        synchronized (lock) {
+            targets = new ArrayList<>(sessions);
+        }
+
+        for (ClientSession target : targets) {
+            if (target == sender) continue;
+            if (!shouldDeliver(sender, target, event)) continue;
+
+            try {
+                synchronized (target.out()) {
+                    target.out().writeObject(event);
+                    target.out().flush();
+                }
+            } catch (IOException e) {
+                System.err.println("[IscoTServer] Falha ao enviar para " + target.deviceId()
+                        + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private boolean shouldDeliver(ClientSession sender, ClientSession target, Event event) {
+        if (event instanceof SensorEvent) {
+            return target.type() == Type.DECIDER;
+        }
+        if (event instanceof HighLevelOrderEvent) {
+            return target.type() == Type.ACTUATOR && target.area() == event.getArea();
+        }
+        return false;
     }
 
     private void sendReject(ObjectOutputStream out, Areas area, String reason) throws IOException {

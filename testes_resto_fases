@@ -1,0 +1,13 @@
+#Começar por compilar 
+rm -rf out
+mkdir -p out
+javac -encoding UTF-8 -d out $(find iscot -name "*.java")
+
+#Abrir servidor
+java -cp out iscot.server.IscoTServer 5001
+
+#LUZ
+-Cliente
+java -cp out iscot.client.sensors.LightSensorClient localhost 5001 LivingRoom
+-Atuador 
+java -cp out iscot.client.actuators.Light localhost 5001 LivingRoom

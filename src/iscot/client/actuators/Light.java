@@ -1,5 +1,9 @@
 package iscot.client.actuators;
 
+import java.io.EOFException;
+import java.io.IOException;
+import java.net.SocketException;
+
 import iscot.client.ActuatorWindow;
 import iscot.client.ClientArgs;
 import iscot.client.ServerConnection;
@@ -36,6 +40,31 @@ public class Light extends ActuatorWindow {
         }
     }
 
+    private void listenToServer(ServerConnection conn) {
+        Thread listener = new Thread(() -> {
+            try {
+                while (true) {
+                    Object obj = conn.getIn().readObject();
+                    if (obj == null) break;
+                    if (obj instanceof Event e) {
+                        receive(e);
+                    }
+                }
+            } catch (EOFException | SocketException e) {
+                System.out.println("[Light] Ligacao ao servidor terminada.");
+            } catch (IOException | ClassNotFoundException e) {
+                System.err.println("[Light] Erro ao receber evento: " + e.getMessage());
+            } finally {
+                try {
+                    conn.close();
+                } catch (IOException ignored) {
+                }
+            }
+        }, "light-listener-" + area);
+        listener.setDaemon(true);
+        listener.start();
+    }
+
     public static void main(String[] args) {
         Areas area = ClientArgs.parseArea(args);
         if (area == null) return;
@@ -56,6 +85,7 @@ public class Light extends ActuatorWindow {
 
             Light luz = new Light(area);
             luz.show();
+            luz.listenToServer(conn);
         } catch (Exception e) {
             System.err.println("[Light] Falha na ligacao inicial: " + e.getMessage());
         }
