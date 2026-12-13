@@ -11,3 +11,5 @@ java -cp out iscot.server.IscoTServer 5001
 java -cp out iscot.client.sensors.LightSensorClient localhost 5001 LivingRoom
 -Atuador 
 java -cp out iscot.client.actuators.Light localhost 5001 LivingRoom
+-Decider
+java -cp out iscot.client.deciders.LightingDecider localhost 5001 LivingRoom

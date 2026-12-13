@@ -8,7 +8,9 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import iscot.enums.Areas;
 import iscot.enums.Type;
@@ -19,13 +21,34 @@ import iscot.events.orderEvent.HighLevelOrderEvent;
 import iscot.events.sensors.SensorEvent;
 
 public class IscoTServer {
+    private record TopicArea(Type type, Areas area) {}
+
     private final int port;
-    private final Object lock = new Object();
+    private final Object sessionsLock = new Object();
     private final List<ClientSession> sessions = new ArrayList<>();
+    private final Map<TopicArea, EventQueue> queues = new HashMap<>();
     private int nextId = 1;
 
     public IscoTServer(int port) {
         this.port = port;
+        initQueuesAndDispatchers();
+    }
+
+    private void initQueuesAndDispatchers() {
+        Type[] dispatchTypes = { Type.DECIDER, Type.ACTUATOR };
+        for (Type type : dispatchTypes) {
+            for (Areas area : Areas.values()) {
+                TopicArea key = new TopicArea(type, area);
+                EventQueue queue = new EventQueue();
+                queues.put(key, queue);
+
+                Thread dispatcher = new Thread(
+                        () -> dispatchLoop(key, queue),
+                        "dispatcher-" + type + "-" + area);
+                dispatcher.setDaemon(true);
+                dispatcher.start();
+            }
+        }
     }
 
     public void start() throws IOException {
@@ -43,8 +66,8 @@ public class IscoTServer {
     private void handleClient(Socket socket) {
         ClientSession session = null;
         try (socket;
-            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
-            ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
+             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+             ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
 
             out.flush();
 
@@ -82,7 +105,7 @@ public class IscoTServer {
                 }
                 if (obj instanceof Event event) {
                     System.out.println("[IscoTServer] Recebido de " + session.deviceId() + ": " + event);
-                    forwardEvent(session, event);
+                    routeToQueue(session, event);
                 } else {
                     System.err.println("[IscoTServer] Objeto ignorado de " + session.deviceId()
                             + ": " + obj.getClass().getName());
@@ -102,36 +125,72 @@ public class IscoTServer {
         }
     }
 
-    private void forwardEvent(ClientSession sender, Event event) {
-        List<ClientSession> targets;
-        synchronized (lock) {
-            targets = new ArrayList<>(sessions);
+    private void routeToQueue(ClientSession sender, Event event) {
+        Type targetType = resolveTargetType(event);
+        Areas targetArea = event.getArea();
+        if (targetType == null || targetArea == null) {
+            return;
         }
 
-        for (ClientSession target : targets) {
-            if (target == sender) continue;
-            if (!shouldDeliver(sender, target, event)) continue;
-
-            try {
-                synchronized (target.out()) {
-                    target.out().writeObject(event);
-                    target.out().flush();
-                }
-            } catch (IOException e) {
-                System.err.println("[IscoTServer] Falha ao enviar para " + target.deviceId()
-                        + ": " + e.getMessage());
-            }
+        EventQueue queue = queues.get(new TopicArea(targetType, targetArea));
+        if (queue != null) {
+            queue.enqueue(event);
         }
     }
 
-    private boolean shouldDeliver(ClientSession sender, ClientSession target, Event event) {
+    private void dispatchLoop(TopicArea topicArea, EventQueue queue) {
+        try {
+            while (true) {
+                Event event = queue.dequeue();
+
+                List<ClientSession> targets;
+                synchronized (sessionsLock) {
+                    targets = new ArrayList<>();
+                    for (ClientSession s : sessions) {
+                        if (s.type() == topicArea.type() && s.area() == topicArea.area()) {
+                            targets.add(s);
+                        }
+                    }
+                }
+
+                if (targets.isEmpty()) {
+                    continue;
+                }
+
+                ModifiedCountdownLatch latch = new ModifiedCountdownLatch(targets.size());
+                for (ClientSession target : targets) {
+                    Thread sendThread = new Thread(() -> {
+                        try {
+                            synchronized (target.out()) {
+                                target.out().writeObject(event);
+                                target.out().flush();
+                            }
+                        } catch (IOException e) {
+                            System.err.println("[IscoTServer] Falha ao enviar para " + target.deviceId()
+                                    + ": " + e.getMessage());
+                        } finally {
+                            latch.countDown();
+                        }
+                    }, "send-" + target.deviceId());
+                    sendThread.setDaemon(true);
+                    sendThread.start();
+                }
+
+                latch.await();
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private Type resolveTargetType(Event event) {
         if (event instanceof SensorEvent) {
-            return target.type() == Type.DECIDER;
+            return Type.DECIDER;
         }
         if (event instanceof HighLevelOrderEvent) {
-            return target.type() == Type.ACTUATOR && target.area() == event.getArea();
+            return Type.ACTUATOR;
         }
-        return false;
+        return null;
     }
 
     private void sendReject(ObjectOutputStream out, Areas area, String reason) throws IOException {
@@ -159,7 +218,7 @@ public class IscoTServer {
     }
 
     private ClientSession registerSession(Areas area, Type type, ObjectOutputStream out, ObjectInputStream in) {
-        synchronized (lock) {
+        synchronized (sessionsLock) {
             String deviceId = type.name() + "-" + (nextId++);
             ClientSession session = new ClientSession(deviceId, area, type, out, in);
             sessions.add(session);
@@ -168,7 +227,7 @@ public class IscoTServer {
     }
 
     private void removeSession(ClientSession session) {
-        synchronized (lock) {
+        synchronized (sessionsLock) {
             sessions.remove(session);
         }
     }
@@ -181,7 +240,7 @@ public class IscoTServer {
             ObjectInputStream in) {}
 
     public static void main(String[] args) throws IOException {
-        int port = 5000;
+        int port = 5001;
         if (args.length >= 1) {
             port = Integer.parseInt(args[0]);
         }
