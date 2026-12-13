@@ -14,78 +14,81 @@ import iscot.events.Event;
 import iscot.events.orderEvent.AreaLightingOrderEvent;
 
 public class Light extends ActuatorWindow {
-    private final LightIcon icon;
+	private final LightIcon icon;
 
-    public Light(Areas area) { this(area, new LightIcon()); }
+	public Light(Areas area) {
+		this(area, new LightIcon());
+	}
 
-    private Light(Areas area, LightIcon icon) {
-        super(area, "Luz", icon);
-        this.icon = icon;
-        setInfo("Desligada");
-    }
+	private Light(Areas area, LightIcon icon) {
+		super(area, "Luz", icon);
+		this.icon = icon;
+		setInfo("Desligada");
+	}
 
-    @Override
-    protected void handle(Event e) {
-        if (e instanceof AreaLightingOrderEvent order) {
-            if (order.isOn()) {
-                icon.setIntensidade(order.getIntensity());
-                icon.setLigada(true);
-                setInfo("Ligada - intensidade " + order.getIntensity() + "%");
-                register("Lâmpada ligada (" + order.getIntensity() + "%)");
-            } else {
-                icon.setLigada(false);
-                setInfo("Desligada");
-                register("Lâmpada desligada");
-            }
-        }
-    }
+	@Override
+	protected void handle(Event e) {
+		if (e instanceof AreaLightingOrderEvent order) {
+			if (order.isOn()) {
+				icon.setIntensidade(order.getIntensity());
+				icon.setLigada(true);
+				setInfo("Ligada - intensidade " + order.getIntensity() + "%");
+				register("Lâmpada ligada (" + order.getIntensity() + "%)");
+			} else {
+				icon.setLigada(false);
+				setInfo("Desligada");
+				register("Lâmpada desligada");
+			}
+		}
+	}
 
-    private void listenToServer(ServerConnection conn) {
-        Thread listener = new Thread(() -> {
-            try {
-                while (true) {
-                    Object obj = conn.getIn().readObject();
-                    if (obj == null) break;
-                    if (obj instanceof Event e) {
-                        receive(e);
-                    }
-                }
-            } catch (EOFException | SocketException e) {
-                System.out.println("[Light] Ligacao ao servidor terminada.");
-            } catch (IOException | ClassNotFoundException e) {
-                System.err.println("[Light] Erro ao receber evento: " + e.getMessage());
-            } finally {
-                try {
-                    conn.close();
-                } catch (IOException ignored) {
-                }
-            }
-        }, "light-listener-" + area);
-        listener.setDaemon(true);
-        listener.start();
-    }
+	private void listenToServer(ServerConnection conn) {
+		Thread listener = new Thread(() -> {
+			try {
+				while (true) {
+					Object obj = conn.getIn().readObject();
+					if (obj == null)
+						break;
+					if (obj instanceof Event e) {
+						receive(e);
+					}
+				}
+			} catch (EOFException | SocketException e) {
+				System.out.println("[Light] Ligacao ao servidor terminada.");
+			} catch (IOException | ClassNotFoundException e) {
+				System.err.println("[Light] Erro ao receber evento: " + e.getMessage());
+			} finally {
+				try {
+					conn.close();
+				} catch (IOException ignored) {
+				}
+			}
+		}, "light-listener-" + area);
+		listener.setDaemon(true);
+		listener.start();
+	}
 
-    public static void main(String[] args) {
-    	ClientArgs cliArgs;
-    	try {
-    	    cliArgs = new ClientArgs(args, Type.ACTUATOR);
-    	} catch (IllegalArgumentException e) {
-    	    System.err.println("Erro: " + e.getMessage());
-    	    System.err.println(ClientArgs.USAGE);
-    	    return;
-    	}
-    	Areas area = cliArgs.getArea();
+	public static void main(String[] args) {
+		ClientArgs cliArgs;
+		try {
+			cliArgs = new ClientArgs(args, Type.ACTUATOR);
+		} catch (IllegalArgumentException e) {
+			System.err.println("Erro: " + e.getMessage());
+			System.err.println(ClientArgs.USAGE);
+			return;
+		}
+		Areas area = cliArgs.getArea();
 
-        try {
-            ServerConnection conn = ServerConnection.connectAndRegister(
-        cliArgs.getHost(), cliArgs.getPort(), area, Type.ACTUATOR);
-            System.out.println("[Light] Ligado ao servidor com ID: " + conn.getDeviceId());
+		try {
+			ServerConnection conn = ServerConnection.connectAndRegister(cliArgs.getHost(), cliArgs.getPort(), area,
+					Type.ACTUATOR);
+			System.out.println("[Light] Ligado ao servidor com ID: " + conn.getDeviceId());
 
-            Light luz = new Light(area);
-            luz.show();
-            luz.listenToServer(conn);
-        } catch (Exception e) {
-            System.err.println("[Light] Falha na ligacao inicial: " + e.getMessage());
-        }
-    }
+			Light luz = new Light(area);
+			luz.show();
+			luz.listenToServer(conn);
+		} catch (Exception e) {
+			System.err.println("[Light] Falha na ligacao inicial: " + e.getMessage());
+		}
+	}
 }
