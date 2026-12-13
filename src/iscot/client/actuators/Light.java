@@ -26,12 +26,12 @@ public class Light extends ActuatorWindow {
 
     @Override
     protected void handle(Event e) {
-        if (e instanceof AreaLightingOrderEvent o) {
-            if (o.isOn()) {
-                icon.setIntensidade(o.getIntensity());
+        if (e instanceof AreaLightingOrderEvent order) {
+            if (order.isOn()) {
+                icon.setIntensidade(order.getIntensity());
                 icon.setLigada(true);
-                setInfo("Ligada - intensidade " + o.getIntensity() + "%");
-                register("Lâmpada ligada (" + o.getIntensity() + "%)");
+                setInfo("Ligada - intensidade " + order.getIntensity() + "%");
+                register("Lâmpada ligada (" + order.getIntensity() + "%)");
             } else {
                 icon.setLigada(false);
                 setInfo("Desligada");
@@ -76,18 +76,9 @@ public class Light extends ActuatorWindow {
     	}
     	Areas area = cliArgs.getArea();
 
-        String host = args[0];
-        int port;
-        try {
-            port = Integer.parseInt(args[1]);
-        } catch (NumberFormatException e) {
-            System.err.println("Porto invalido: " + args[1]);
-            return;
-        }
-
         try {
             ServerConnection conn = ServerConnection.connectAndRegister(
-                    host, port, area, Type.ACTUATOR);
+        cliArgs.getHost(), cliArgs.getPort(), area, Type.ACTUATOR);
             System.out.println("[Light] Ligado ao servidor com ID: " + conn.getDeviceId());
 
             Light luz = new Light(area);
