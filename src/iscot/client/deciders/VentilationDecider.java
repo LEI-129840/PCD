@@ -2,8 +2,8 @@ package iscot.client.deciders;
 
 import iscot.client.Decider;
 import iscot.events.Event;
-import iscot.events.orderEvent.AreaVentilationOrderEvent;
-import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.orderevent.AreaVentilationOrderEvent;
+import iscot.events.orderevent.HighLevelOrderEvent;
 import iscot.events.sensors.HumiditySensorEvent;
 
 public class VentilationDecider extends Decider {

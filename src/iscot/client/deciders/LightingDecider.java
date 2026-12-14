@@ -2,8 +2,8 @@ package iscot.client.deciders;
 
 import iscot.client.Decider;
 import iscot.events.Event;
-import iscot.events.orderEvent.AreaLightingOrderEvent;
-import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.orderevent.AreaLightingOrderEvent;
+import iscot.events.orderevent.HighLevelOrderEvent;
 import iscot.events.sensors.LightSensorEvent;
 
 public class LightingDecider extends Decider {

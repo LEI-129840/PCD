@@ -17,7 +17,7 @@ import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.RegistrationAckEvent;
 import iscot.events.RegistrationEvent;
-import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.orderevent.HighLevelOrderEvent;
 import iscot.events.sensors.SensorEvent;
 
 public class IscoTServer {

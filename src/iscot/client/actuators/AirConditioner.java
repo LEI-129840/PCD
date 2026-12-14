@@ -7,13 +7,13 @@ import java.net.SocketException;
 import iscot.client.ClientArgs;
 import iscot.client.ServerConnection;
 import iscot.enums.Type;
-import iscot.events.orderEvent.AreaTemperatureOrderEvent;
 import iscot.client.ActuatorWindow;
 import iscot.client.gui.ACIcon;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.events.Event;
-import iscot.events.orderEvent.AreaVentilationOrderEvent;
+import iscot.events.orderevent.AreaTemperatureOrderEvent;
+import iscot.events.orderevent.AreaVentilationOrderEvent;
 
 public class AirConditioner extends ActuatorWindow {
 	private final ACIcon icon;

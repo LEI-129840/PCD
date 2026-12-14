@@ -7,11 +7,11 @@ import java.net.SocketException;
 import iscot.client.ClientArgs;
 import iscot.client.ServerConnection;
 import iscot.enums.Type;
-import iscot.events.orderEvent.AreaIrrigationOrderEvent;
 import iscot.client.ActuatorWindow;
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
 import iscot.events.Event;
+import iscot.events.orderevent.AreaIrrigationOrderEvent;
 
 public class Irrigation extends ActuatorWindow {
 	private final IrrigationIcon icon;

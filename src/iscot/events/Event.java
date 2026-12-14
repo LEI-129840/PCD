@@ -7,24 +7,29 @@ import java.time.format.DateTimeFormatter;
 import iscot.enums.Areas;
 
 public abstract class Event implements Serializable {
-    private static final long serialVersionUID = 1L;
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
+	private static final long serialVersionUID = 1L;
+	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-    private final Areas area;
-    private final LocalDateTime timestamp = LocalDateTime.now();
+	private final Areas area;
+	private final LocalDateTime timestamp = LocalDateTime.now();
 
-    protected Event(Areas area) {
-        this.area = area;
-    }
+	protected Event(Areas area) {
+		this.area = area;
+	}
 
-    public Areas getArea() { return area; }
-    public LocalDateTime getTimestamp() { return timestamp; }
+	public Areas getArea() {
+		return area;
+	}
 
-    protected abstract String details();
+	public LocalDateTime getTimestamp() {
+		return timestamp;
+	}
 
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "{area=" + area + ", " + details()
-                + ", hora=" + timestamp.format(TIME) + "}";
-    }
+	protected abstract String details();
+
+	@Override
+	public String toString() {
+		return getClass().getSimpleName() + "{area=" + area + ", " + details() + ", hora=" + timestamp.format(TIME)
+				+ "}";
+	}
 }

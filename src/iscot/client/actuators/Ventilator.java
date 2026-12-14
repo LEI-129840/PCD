@@ -7,11 +7,11 @@ import java.net.SocketException;
 import iscot.client.ClientArgs;
 import iscot.client.ServerConnection;
 import iscot.enums.Type;
-import iscot.events.orderEvent.AreaVentilationOrderEvent;
 import iscot.client.ActuatorWindow;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
 import iscot.events.Event;
+import iscot.events.orderevent.AreaVentilationOrderEvent;
 
 public class Ventilator extends ActuatorWindow {
 

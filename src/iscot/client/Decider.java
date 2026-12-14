@@ -6,7 +6,7 @@ import java.net.SocketException;
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.Event;
-import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.orderevent.HighLevelOrderEvent;
 
 public abstract class Decider {
 

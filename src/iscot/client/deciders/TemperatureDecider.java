@@ -2,9 +2,9 @@ package iscot.client.deciders;
 
 import iscot.client.Decider;
 import iscot.events.Event;
+import iscot.events.orderevent.AreaTemperatureOrderEvent;
+import iscot.events.orderevent.HighLevelOrderEvent;
 import iscot.enums.AirConditioningMode;
-import iscot.events.orderEvent.AreaTemperatureOrderEvent;
-import iscot.events.orderEvent.HighLevelOrderEvent;
 import iscot.events.sensors.TemperatureSensorEvent;
 
 public class TemperatureDecider extends Decider {

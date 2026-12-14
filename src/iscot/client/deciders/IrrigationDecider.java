@@ -2,8 +2,8 @@ package iscot.client.deciders;
 
 import iscot.client.Decider;
 import iscot.events.Event;
-import iscot.events.orderEvent.AreaIrrigationOrderEvent;
-import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.orderevent.AreaIrrigationOrderEvent;
+import iscot.events.orderevent.HighLevelOrderEvent;
 import iscot.events.sensors.GroundMoistureSensorEvent;
 
 public class IrrigationDecider extends Decider {
