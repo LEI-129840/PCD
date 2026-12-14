@@ -1,69 +1,43 @@
 package iscot.client.deciders;
 
-import java.io.EOFException;
-import java.net.SocketException;
-
-import iscot.client.ClientArgs;
-import iscot.client.ServerConnection;
-import iscot.enums.Areas;
-import iscot.enums.Type;
+import iscot.client.Decider;
 import iscot.events.Event;
 import iscot.events.orderEvent.AreaIrrigationOrderEvent;
-import iscot.events.sensors.HumiditySensorEvent;
+import iscot.events.orderEvent.HighLevelOrderEvent;
+import iscot.events.sensors.GroundMoistureSensorEvent;
 
-public class IrrigationDecider {
+public class IrrigationDecider extends Decider {
 
-    public static void main(String[] args) {
-        ClientArgs cliArgs;
-        try {
-            cliArgs = new ClientArgs(args, Type.DECIDER);
-        } catch (IllegalArgumentException e) {
-            System.err.println("Erro: " + e.getMessage());
-            System.err.println(ClientArgs.USAGE);
-            return;
-        }
+	private static final double HUMIDADE_MUITO_SECO = 35.0;
+	private static final double HUMIDADE_SECO = 50.0;
+	private static final int DURACAO_MUITO_SECO = 15;
+	private static final int DURACAO_SECO = 5;
+	private static final int ZONA = 1;
 
-        Areas area = cliArgs.getArea();
+	public IrrigationDecider() {
+		super("IrrigationDecider");
+	}
 
-        try {
-            ServerConnection conn = ServerConnection.connectAndRegister(
-                    cliArgs.getHost(), cliArgs.getPort(), area, Type.DECIDER);
-            System.out.println("[IrrigationDecider] Ligado ao servidor com ID: " + conn.getDeviceId());
+	@Override
+	protected boolean accepts(Event event) {
+		return event instanceof GroundMoistureSensorEvent;
+	}
 
-            while (true) {
-                Object obj = conn.getIn().readObject();
-                if (obj == null) break;
+	@Override
+	protected HighLevelOrderEvent decide(Event event) {
+		GroundMoistureSensorEvent sensorEvent = (GroundMoistureSensorEvent) event;
+		double humidity = sensorEvent.getValue();
 
-                if (obj instanceof HumiditySensorEvent sensorEvent) {
-                    AreaIrrigationOrderEvent order = decideIrrigation(sensorEvent);
-                    synchronized (conn.getOut()) {
-                        conn.getOut().writeObject(order);
-                        conn.getOut().flush();
-                    }
-                    System.out.println("[IrrigationDecider] Recebeu " + sensorEvent
-                            + " -> Enviou " + order);
-                } else if (obj instanceof Event e) {
-                    System.out.println("[IrrigationDecider] Evento ignorado: " + e);
-                }
-            }
-        } catch (EOFException | SocketException e) {
-            System.out.println("[IrrigationDecider] Ligacao terminada.");
-        } catch (Exception e) {
-            System.err.println("[IrrigationDecider] Erro: " + e.getMessage());
-        }
-    }
+		if (humidity < HUMIDADE_MUITO_SECO) {
+			return new AreaIrrigationOrderEvent(sensorEvent.getArea(), true, ZONA, DURACAO_MUITO_SECO);
+		} else if (humidity < HUMIDADE_SECO) {
+			return new AreaIrrigationOrderEvent(sensorEvent.getArea(), true, ZONA, DURACAO_SECO);
+		} else {
+			return new AreaIrrigationOrderEvent(sensorEvent.getArea(), false, ZONA, 0);
+		}
+	}
 
-    private static AreaIrrigationOrderEvent decideIrrigation(HumiditySensorEvent event) {
-        double humidity = event.getValue();
-        Areas area = event.getArea();
-        int zone = 1;
-
-        if (humidity < 35) {
-            return new AreaIrrigationOrderEvent(area, true, zone, 15);
-        } else if (humidity < 50) {
-            return new AreaIrrigationOrderEvent(area, true, zone, 5);
-        } else {
-            return new AreaIrrigationOrderEvent(area, false, zone, 0);
-        }
-    }
+	public static void main(String[] args) {
+		new IrrigationDecider().run(args);
+	}
 }

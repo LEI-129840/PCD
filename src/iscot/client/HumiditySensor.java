@@ -12,44 +12,39 @@ public class HumiditySensor {
 
 	/**
 	 * 
-	 * @param server address and port
+	 * @param server    address and port
 	 * @param roomName: string
-	 * @throws IOException 
-	 * @throws UnknownHostException 
-	 * @throws NumberFormatException 
-	 * @throws InterruptedException 
+	 * @throws IOException
+	 * @throws UnknownHostException
+	 * @throws NumberFormatException
+	 * @throws InterruptedException
 	 */
 	public static void main(String[] args) throws NumberFormatException, InterruptedException {
-		if(args.length!=3) {
+		if (args.length != 3) {
 			System.err.println("Invalid arguments!");
-		}
-		else {
+		} else {
 			// TODO connect to the server
 
 			// TODO register with the server
-			Areas area=Areas.valueOf(args[2]);
-			
+			Areas area = Areas.valueOf(args[2]);
 
-			JFrame janela = new JFrame("Humidade em "+area);
+			JFrame janela = new JFrame("Humidade em " + area);
 			janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-			
 			// Criar os componentes gráficos
-			JPanel painel=new JPanel();
+			JPanel painel = new JPanel();
 			painel.setLayout(new BorderLayout());
-			SensorControl sensorControl= new SensorControl( "☀", "Humidade - "+area, "%",
-				    0, 100, 1, 50,
-				    valor -> {
-				    	// TODO handle change in sensor
-				    	System.out.println("Mudou para:"+valor);
-				    });
-			painel.add(sensorControl,BorderLayout.CENTER);
+			SensorControl sensorControl = new SensorControl("☀", "Humidade - " + area, "%", 0, 100, 1, 50, valor -> {
+				// TODO handle change in sensor
+				System.out.println("Mudou para:" + valor);
+			});
+			painel.add(sensorControl, BorderLayout.CENTER);
 			janela.setContentPane(painel);
 			janela.setLocation(600, 400);
 			janela.setMinimumSize(janela.getSize());
 			janela.pack();
 			janela.setVisible(true);
-			
+
 		}
 	}
 
