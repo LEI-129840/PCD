@@ -28,7 +28,8 @@ public class Light extends ActuatorWindow {
 
 	@Override
 	protected void handle(Event e) {
-		if (e instanceof AreaLightingOrderEvent order) {
+		if (e instanceof AreaLightingOrderEvent) {
+			AreaLightingOrderEvent order = (AreaLightingOrderEvent) e;
 			if (order.isOn()) {
 				icon.setIntensidade(order.getIntensity());
 				icon.setLigada(true);
@@ -49,8 +50,8 @@ public class Light extends ActuatorWindow {
 					Object obj = conn.getIn().readObject();
 					if (obj == null)
 						break;
-					if (obj instanceof Event e) {
-						receive(e);
+					if (obj instanceof Event) {
+						receive((Event) obj);
 					}
 				}
 			} catch (EOFException | SocketException e) {

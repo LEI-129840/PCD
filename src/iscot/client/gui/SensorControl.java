@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import java.util.Hashtable;
 
 public class SensorControl extends JPanel {
 
@@ -68,10 +69,15 @@ public class SensorControl extends JPanel {
         );
 
         slider = new JSlider(0, numeroPassos, passoInicial);
-        slider.setMajorTickSpacing(
-            Math.max(1, numeroPassos / 4)
-        );
+        int espacamento = Math.max(1, numeroPassos / 4);
+        slider.setMajorTickSpacing(espacamento);
         slider.setPaintTicks(true);
+
+        Hashtable<Integer, JLabel> etiquetas = new Hashtable<>();
+        for (int i = 0; i <= numeroPassos; i += espacamento) {
+            etiquetas.put(i, new JLabel(formatar(minimo + i * passo)));
+        }
+        slider.setLabelTable(etiquetas);
         slider.setPaintLabels(true);
 
         valorLabel = new JLabel("", SwingConstants.CENTER);
@@ -92,6 +98,13 @@ public class SensorControl extends JPanel {
         add(valorLabel, BorderLayout.SOUTH);
     }
 
+    private static String formatar(double valor) {
+        if (valor == Math.rint(valor)) {
+            return String.valueOf((long) valor);
+        }
+        return String.format("%.1f", valor);
+    }
+    
     private void atualizarEtiqueta() {
         valorLabel.setText(
             String.format(
